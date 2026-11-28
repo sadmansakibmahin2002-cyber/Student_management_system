@@ -1,0 +1,7 @@
+Options -Indexes
+DirectoryIndex index.php index.html
+RewriteEngine On
+RewriteRule ^(config|includes)/ - [F,L]
+<FilesMatch "^(schema\.sql|README\.md)$">
+    Require all denied
+</FilesMatch>

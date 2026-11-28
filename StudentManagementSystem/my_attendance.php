@@ -1,0 +1,12 @@
+<?php
+require_once __DIR__ . '/includes/bootstrap.php';
+require_role('student');
+$student=student_profile();$summary=$pdo->prepare("SELECT COUNT(*) AS total,SUM(status='present') AS present,SUM(status='late') AS late,SUM(status='absent') AS absent FROM attendance WHERE student_id=:id");$summary->execute(['id'=>(int)$student['id']]);$totals=$summary->fetch();
+$query=$pdo->prepare('SELECT attendance_date,status FROM attendance WHERE student_id=:id ORDER BY attendance_date DESC');$query->execute(['id'=>(int)$student['id']]);$rows=$query->fetchAll();
+$total=(int)$totals['total'];$present=(int)$totals['present'];$late=(int)$totals['late'];$absent=(int)$totals['absent'];$rate=$total?round(($present+$late)*100/$total):0;
+$pageTitle='My attendance';$activePage='my_attendance';require __DIR__.'/includes/header.php';
+?>
+<div class="page-heading"><div><div class="eyebrow">Student portal</div><h1>My attendance</h1><p>Your attendance history recorded by your teachers.</p></div></div>
+<div class="row g-3 mb-3"><div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Attendance rate</div><div class="stat-value"><?= $total?$rate.'%':'—' ?></div></div></div><div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Present</div><div class="stat-value"><?= $present ?></div></div></div><div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Late</div><div class="stat-value"><?= $late ?></div></div></div><div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Absent</div><div class="stat-value"><?= $absent ?></div></div></div></div>
+<section class="panel-card table-panel"><div class="panel-heading"><div><h2>Daily history</h2><p><?= $total ?> attendance record<?= $total===1?'':'s' ?></p></div></div><div class="table-responsive"><table class="table align-middle app-table mb-0"><thead><tr><th>Date</th><th>Day</th><th>Status</th></tr></thead><tbody><?php if(!$rows): ?><tr><td colspan="3"><div class="empty-state"><strong>No attendance recorded yet</strong><span>Attendance appears here after your teacher saves the class register.</span></div></td></tr><?php endif; ?><?php foreach($rows as $row): ?><tr><td><?= h($row['attendance_date']) ?></td><td><?= h(date('l',strtotime($row['attendance_date']))) ?></td><td><span class="status-pill <?= h($row['status']) ?>"><?= h(ucfirst($row['status'])) ?></span></td></tr><?php endforeach; ?></tbody></table></div></section>
+<?php require __DIR__.'/includes/footer.php'; ?>
